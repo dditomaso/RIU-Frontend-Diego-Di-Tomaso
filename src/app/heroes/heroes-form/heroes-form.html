@@ -1,0 +1,62 @@
+<div class="heroe-form-contenedor">
+
+        <h2 class="text-primary mb-3">{{ tituloFormulario() }}</h2>
+
+        <form [formGroup]="formHeroe" class="heroe-form">
+
+            <div class="heroe-grid">
+
+                <mat-form-field class="full-width heroe-field">
+                    <mat-label>Nombre</mat-label>
+                    <input matInput formControlName="nombre" required appUpperCase>
+                </mat-form-field>
+
+                <mat-form-field class="full-width heroe-field">
+                    <mat-label>Alias</mat-label>
+                    <input matInput formControlName="alias" required>
+                </mat-form-field>
+
+                <mat-form-field class="full-width heroe-field">
+                    <mat-label>Poder</mat-label>
+                    <input matInput formControlName="poder" required>
+                </mat-form-field>
+
+                <button mat-raised-button color="primary" type="button" (click)="fileInput.click()" [disabled]="isLoading()">
+                    <span class="button-content">
+                        @if (isLoading()) {
+                            <mat-progress-spinner mode="indeterminate" diameter="20" color="accent"></mat-progress-spinner>
+                        }
+                        {{ isLoading() ? 'Cargando...' : 'Seleccionar Imagen' }}
+                    </span>
+                </button>
+
+                <input hidden (change)="fileSelected($event)" #fileInput type="file" accept="image/*" required>
+
+                @if ((imagePreview || formHeroe.get('imagen')?.value) && !isLoading()) {
+                    <div class="avatar-container">
+                        <img [src]="imagePreview || formHeroe.get('imagen')?.value" alt="Miniatura" class="avatar-image">
+                        <button mat-mini-fab color="warn" class="delete-btn" (click)="removeImage(fileInput)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                }
+                
+                <mat-form-field class="full-width heroe-field">
+                    <mat-label>Empresa</mat-label>
+                    <select matNativeControl formControlName="empresa" required>
+                        <option value="Marvel">Marvel</option>
+                        <option value="DC">DC</option>
+                        <option value="Otra">Otra</option>
+                    </select>
+                </mat-form-field>
+
+                <button mat-raised-button color="primary" (click)="guardarHeroe()" [disabled]="formHeroe.invalid">
+                    Guardar
+                </button>
+
+            </div>
+
+        </form>
+
+</div>
+

@@ -1,5 +1,5 @@
 export interface Heroe {
-  id: number;
+  id?: number;
   nombre: string;
   alias: string;
   poder: string;

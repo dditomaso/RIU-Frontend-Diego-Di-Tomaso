@@ -6,6 +6,8 @@ import { Heroe } from '../models/heroe.model';
 })
 export class HeroesStore {
 
+    private readonly localStorageKey = 'heroes-mock';
+
     private mockHeroes: Heroe[] = [
     { id: 1, nombre: 'Peter Parker', alias: 'Spiderman', poder: 'Sentido arácnido', imagen: 'assets/Spiderman.jpg', empresa: 'Marvel' },
     { id: 2, nombre: 'Clark Kent', alias: 'Superman', poder: 'Vuelo', imagen: 'assets/Superman.jpg', empresa: 'DC' },
@@ -30,7 +32,7 @@ export class HeroesStore {
 
   ];
 
-  private _heroes = signal<Heroe[]>(this.mockHeroes);
+  private _heroes = signal<Heroe[]>(this.getStoredHeroes());
   private _filtroTexto = signal<string>('');
   private _paginaActual = signal<number>(0);
   private _itemsPorPagina = signal<number>(5);
@@ -47,7 +49,7 @@ export class HeroesStore {
     return this._heroes().filter(hero => 
       (hero.nombre.toLocaleLowerCase().includes(busqueda) || hero.nombre.endsWith(busqueda)) ||
       (hero.alias.toLocaleLowerCase().includes(busqueda) || hero.alias.toLocaleLowerCase().endsWith(busqueda)) ||
-      (hero.id.toString().includes(busqueda))
+      (hero.id?.toString().includes(busqueda))
     );
   });
 
@@ -67,6 +69,45 @@ export class HeroesStore {
   public actualizarFiltro(texto: string): void {
     this._filtroTexto.set(texto);
     this._paginaActual.set(0);
+  }
+
+  public obtenerHeroePorId(id: number): Heroe | undefined {
+    return this._heroes().find(hero => hero.id === id);
+  }
+
+  public obtenerTodosLosHeroes(): Heroe[] {
+    return this._heroes();
+  }
+
+  public agregarHeroe(heroe: Heroe): void {
+    this.mockHeroes = [...this.getStoredHeroes(), heroe];
+    this.persistirtHeroes(this.mockHeroes);
+    this._heroes.set(this.mockHeroes);
+  }
+
+  public actualizarHeroe(id: number, heroe: Heroe): void {
+    this.mockHeroes = this.getStoredHeroes().map(hero =>
+      hero.id === id ? { ...hero, ...heroe, id } : hero
+    );
+    this.persistirtHeroes(this.mockHeroes);
+    this._heroes.set(this.mockHeroes);
+  }
+
+  private getStoredHeroes(): Heroe[] {
+    const stored = localStorage.getItem(this.localStorageKey);
+    if (!stored) {
+      return this.mockHeroes;
+    }
+
+    try {
+      return JSON.parse(stored) as Heroe[];
+    } catch {
+      return this.mockHeroes;
+    }
+  }
+
+  private persistirtHeroes(heroes: Heroe[]): void {
+    localStorage.setItem(this.localStorageKey, JSON.stringify(heroes));
   }
 
 }  

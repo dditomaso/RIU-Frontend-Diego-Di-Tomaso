@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-heroes-list',
@@ -14,6 +15,7 @@ import { MatTableModule } from '@angular/material/table';
 export class HeroesList {
 
 public store = inject(HeroesStore);
+public router = inject(Router);
 
 displayedColumns: string[] = ['id', 'nombre', 'alias', 'poder', 'empresa', 'imagen', 'acciones'];
 
@@ -45,10 +47,12 @@ eliminar(id: number, alias: string) {
 
 editar(id: number, alias: string) {
   console.log(`Editar héroe con ID: ${id} y alias: ${alias}`);
+  this.router.navigate(['/heroes/editar', id]);
 }
 
 agregar() {
   console.log('Agregar nuevo héroe');
+  this.router.navigate(['/heroes/nuevo']);
 }  
 
 }
