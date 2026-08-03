@@ -5,6 +5,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../confirm-dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-heroes-list',
@@ -16,6 +19,8 @@ export class HeroesList {
 
 public store = inject(HeroesStore);
 public router = inject(Router);
+public dialogo = inject(MatDialog);
+public snackBar = inject(MatSnackBar);
 
 displayedColumns: string[] = ['id', 'nombre', 'alias', 'poder', 'empresa', 'imagen', 'acciones'];
 
@@ -42,16 +47,35 @@ cambiarPagina(event: any) {
 }
 
 eliminar(id: number, alias: string) {
-  console.log(`Eliminar héroe con ID: ${id} y alias: ${alias}`);
+  const dialogRef = this.dialogo.open(ConfirmDialogComponent, {
+    data: {
+      title: 'Confirmar',
+      message: `¿Estás seguro de que deseas eliminar a "${alias}"?`
+    }
+  });
+
+  dialogRef.afterClosed().subscribe((confirmado: boolean | undefined) => {
+    if (confirmado) {
+      
+      this.store.eliminarHeroe(id);
+      
+      this.snackBar.open(`Héroe "${alias}" eliminado correctamente.`, 'Cerrar', {
+        duration: 4000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom',
+        panelClass: ['success-snackbar']
+      });
+
+      this.dialogo.closeAll();
+    }
+  });
 }
 
-editar(id: number, alias: string) {
-  console.log(`Editar héroe con ID: ${id} y alias: ${alias}`);
+editar(id: number) {
   this.router.navigate(['/heroes/editar', id]);
 }
 
 agregar() {
-  console.log('Agregar nuevo héroe');
   this.router.navigate(['/heroes/nuevo']);
 }  
 

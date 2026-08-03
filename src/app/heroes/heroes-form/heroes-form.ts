@@ -32,10 +32,10 @@ export class HeroesForm {
 
   formHeroe = new FormGroup({
     id: new FormControl<number | undefined>(undefined),
-    nombre: new FormControl('', [Validators.required]),
-    alias: new FormControl('', [Validators.required]),
-    poder: new FormControl('', [Validators.required]),
-    imagen: new FormControl('', [Validators.required]),
+    nombre: new FormControl('', [Validators.required, Validators.maxLength(25)]),
+    alias: new FormControl('', [Validators.required, Validators.maxLength(25)]),
+    poder: new FormControl('', [Validators.required, Validators.maxLength(35)]),
+    imagen: new FormControl(''),
     empresa: new FormControl<Empresa>('Otra', [Validators.required])
   });
 

@@ -46,10 +46,10 @@ export class HeroesStore {
   private heroesFiltradosSinPaginar = computed(() => {
     const busqueda = this._filtroTexto();
     if (!busqueda) return this._heroes();
-    return this._heroes().filter(hero => 
-      (hero.nombre.toLocaleLowerCase().includes(busqueda) || hero.nombre.endsWith(busqueda)) ||
-      (hero.alias.toLocaleLowerCase().includes(busqueda) || hero.alias.toLocaleLowerCase().endsWith(busqueda)) ||
-      (hero.id?.toString().includes(busqueda))
+    return this._heroes().filter(h => 
+      (h.nombre.toLocaleLowerCase().includes(busqueda) || h.nombre.endsWith(busqueda)) ||
+      (h.alias.toLocaleLowerCase().includes(busqueda) || h.alias.toLocaleLowerCase().endsWith(busqueda)) ||
+      (h.id?.toString() === busqueda)
     );
   });
 
@@ -83,14 +83,27 @@ export class HeroesStore {
     this.mockHeroes = [...this.getStoredHeroes(), heroe];
     this.persistirtHeroes(this.mockHeroes);
     this._heroes.set(this.mockHeroes);
+    this._filtroTexto.set('');
+    this._paginaActual.set(0);
+  }
+
+  public eliminarHeroe(id: number): void {
+    const heroesActualizados = this.getStoredHeroes().filter(h => h.id !== id);
+    this.mockHeroes = heroesActualizados;
+    this.persistirtHeroes(this.mockHeroes);
+    this._heroes.set(this.mockHeroes);
+    this._filtroTexto.set('');
+    this._paginaActual.set(0);
   }
 
   public actualizarHeroe(id: number, heroe: Heroe): void {
-    this.mockHeroes = this.getStoredHeroes().map(hero =>
-      hero.id === id ? { ...hero, ...heroe, id } : hero
+    this.mockHeroes = this.getStoredHeroes().map(h =>
+      h.id === id ? { ...h, ...heroe, id } : h
     );
     this.persistirtHeroes(this.mockHeroes);
     this._heroes.set(this.mockHeroes);
+    this._filtroTexto.set('');
+    this._paginaActual.set(0);
   }
 
   private getStoredHeroes(): Heroe[] {

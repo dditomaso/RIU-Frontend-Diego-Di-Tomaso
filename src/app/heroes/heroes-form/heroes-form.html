@@ -8,17 +8,41 @@
 
                 <mat-form-field class="full-width heroe-field">
                     <mat-label>Nombre</mat-label>
-                    <input matInput formControlName="nombre" required appUpperCase>
+                    <input matInput formControlName="nombre" required appUpperCase maxlength="25">
+
+                        @if (formHeroe.get('nombre')?.hasError('required') && formHeroe.get('nombre')?.touched) {
+                            <mat-error>El nombre es obligatorio.</mat-error>
+                        }
+
+                        @if (formHeroe.get('nombre')?.hasError('maxlength') && formHeroe.get('nombre')?.touched) {
+                            <mat-error>Máximo 25 caracteres.</mat-error>
+                        }
                 </mat-form-field>
 
                 <mat-form-field class="full-width heroe-field">
                     <mat-label>Alias</mat-label>
-                    <input matInput formControlName="alias" required>
+                    <input matInput formControlName="alias" required maxlength="25">
+
+                        @if (formHeroe.get('alias')?.hasError('required') && formHeroe.get('alias')?.touched) {
+                            <mat-error>El alias es obligatorio.</mat-error>
+                        }
+
+                        @if (formHeroe.get('alias')?.hasError('maxlength') && formHeroe.get('alias')?.touched) {
+                            <mat-error>Máximo 25 caracteres.</mat-error>
+                        }
                 </mat-form-field>
 
                 <mat-form-field class="full-width heroe-field">
                     <mat-label>Poder</mat-label>
-                    <input matInput formControlName="poder" required>
+                    <input matInput formControlName="poder" required maxlength="35">
+
+                        @if (formHeroe.get('poder')?.hasError('required') && formHeroe.get('poder')?.touched) {
+                            <mat-error>El superpoder es obligatorio.</mat-error>
+                        }
+
+                        @if (formHeroe.get('poder')?.hasError('maxlength') && formHeroe.get('poder')?.touched) {
+                            <mat-error>Máximo 35 caracteres.</mat-error>
+                        }
                 </mat-form-field>
 
                 <button mat-raised-button color="primary" type="button" (click)="fileInput.click()" [disabled]="isLoading()">
@@ -30,7 +54,7 @@
                     </span>
                 </button>
 
-                <input hidden (change)="fileSelected($event)" #fileInput type="file" accept="image/*" required>
+                <input hidden (change)="fileSelected($event)" #fileInput type="file" accept="image/*">
 
                 @if ((imagePreview || formHeroe.get('imagen')?.value) && !isLoading()) {
                     <div class="avatar-container">
@@ -40,7 +64,7 @@
                         </button>
                     </div>
                 }
-                
+
                 <mat-form-field class="full-width heroe-field">
                     <mat-label>Empresa</mat-label>
                     <select matNativeControl formControlName="empresa" required>
