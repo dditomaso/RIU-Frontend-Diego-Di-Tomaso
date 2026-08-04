@@ -79,24 +79,28 @@ export class HeroesStore {
     return this._heroes();
   }
 
-  public agregarHeroe(heroe: Heroe): void {
+  public async agregarHeroe(heroe: Heroe): Promise<void> {
     this.mockHeroes = [...this.getStoredHeroes(), heroe];
     this.persistirtHeroes(this.mockHeroes);
     this._heroes.set(this.mockHeroes);
     this._filtroTexto.set('');
     this._paginaActual.set(0);
+
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
-  public eliminarHeroe(id: number): void {
+  public async eliminarHeroe(id: number): Promise<void> {
     const heroesActualizados = this.getStoredHeroes().filter(h => h.id !== id);
     this.mockHeroes = heroesActualizados;
     this.persistirtHeroes(this.mockHeroes);
     this._heroes.set(this.mockHeroes);
     this._filtroTexto.set('');
     this._paginaActual.set(0);
+
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
-  public actualizarHeroe(id: number, heroe: Heroe): void {
+  public async actualizarHeroe(id: number, heroe: Heroe): Promise<void> {
     this.mockHeroes = this.getStoredHeroes().map(h =>
       h.id === id ? { ...h, ...heroe, id } : h
     );
@@ -104,6 +108,8 @@ export class HeroesStore {
     this._heroes.set(this.mockHeroes);
     this._filtroTexto.set('');
     this._paginaActual.set(0);
+
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
 
   private getStoredHeroes(): Heroe[] {

@@ -8,10 +8,12 @@ import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../confirm-dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { loadingInterceptor } from '../../core/interceptors/loading.interceptor';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 @Component({
   selector: 'app-heroes-list',
-  imports: [MatTableModule, MatPaginatorModule, MatInputModule, MatButtonModule],
+  imports: [MatTableModule, MatPaginatorModule, MatInputModule, MatButtonModule, MatProgressBarModule],
   templateUrl: './heroes-list.html',
   styleUrl: './heroes-list.scss',
 })
@@ -21,12 +23,11 @@ public store = inject(HeroesStore);
 public router = inject(Router);
 public dialogo = inject(MatDialog);
 public snackBar = inject(MatSnackBar);
+public loadingInterceptor = inject(loadingInterceptor);
 
 displayedColumns: string[] = ['id', 'nombre', 'alias', 'poder', 'empresa', 'imagen', 'acciones'];
 
-ngOnInit() {
-  console.log('HeroesList component initialized', this.store.heroesPaginados());
-}
+ngOnInit() {}
 
 onImageError(event: Event) {
   const img = event.target as HTMLImageElement;
@@ -54,20 +55,30 @@ eliminar(id: number, alias: string) {
     }
   });
 
-  dialogRef.afterClosed().subscribe((confirmado: boolean | undefined) => {
-    if (confirmado) {
-      
-      this.store.eliminarHeroe(id);
-      
+  dialogRef.afterClosed().subscribe(async (confirmado: boolean | undefined) => {
+    if(!confirmado) { return; }
+
+    this.loadingInterceptor.show();
+
+    try {
+      await this.store.eliminarHeroe(id);
       this.snackBar.open(`Héroe "${alias}" eliminado correctamente.`, 'Cerrar', {
         duration: 4000,
         horizontalPosition: 'center',
         verticalPosition: 'bottom',
         panelClass: ['success-snackbar']
       });
-
-      this.dialogo.closeAll();
+    } catch (error) {
+      this.snackBar.open(`Error al eliminar a "${alias}".`, 'Cerrar', {
+        duration: 4000,
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom',
+        panelClass: ['error-snackbar']
+      });
+    } finally {
+      this.loadingInterceptor.hide();
     }
+
   });
 }
 

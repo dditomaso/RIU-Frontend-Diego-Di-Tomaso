@@ -10,12 +10,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Heroe } from '../models/heroe.model';
+import { loadingInterceptor } from '../../core/interceptors/loading.interceptor';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 type Empresa = 'Marvel' | 'DC' | 'Otra';
 
 @Component({
   selector: 'app-heroes-form',
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, ReactiveFormsModule, UpperCaseDirective, MatIconModule, MatProgressSpinnerModule],
+  imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, ReactiveFormsModule, UpperCaseDirective, MatIconModule, MatProgressSpinnerModule, MatProgressBarModule],
   templateUrl: './heroes-form.html',
   styleUrl: './heroes-form.scss',
 })
@@ -24,6 +26,7 @@ export class HeroesForm {
   private router = inject(Router);
   private store = inject(HeroesStore);
   private snackBar = inject(MatSnackBar);
+  public loadingInterceptor = inject(loadingInterceptor);
 
   id = input<string | undefined>();
 
@@ -104,11 +107,13 @@ export class HeroesForm {
   }
 
 
-  guardarHeroe() {
+  async guardarHeroe() {
     if (this.formHeroe.invalid) {
       this.formHeroe.markAllAsTouched();
       return;
     }
+
+    this.loadingInterceptor.show();
 
     const imagenFinal = typeof this.imagePreview === 'string'
       ? this.imagePreview
@@ -123,12 +128,28 @@ export class HeroesForm {
     };
 
     if (this.esEdicion()) {
-      const id = Number(this.id());
-      this.store.actualizarHeroe(id, { ...heroeData, id });
+      try {
+        const id = Number(this.id());
+        await this.store.actualizarHeroe(id, { ...heroeData, id });
+        this.showHeroeOk(`Se editó correctamente el héroe ${heroeData.alias}.`);
+      } catch (error) {
+        this.loadingInterceptor.hide();
+        this.showError(`Error al editar el héroe ${heroeData.alias}.`);
+      } finally {
+        this.loadingInterceptor.hide();
+      }   
     } else {
-      const id = this.store.obtenerTodosLosHeroes().length + 1;
-      const nuevoHeroe: Heroe = { ...heroeData, id };
-      this.store.agregarHeroe(nuevoHeroe);
+      try {
+        const id = this.store.obtenerTodosLosHeroes().length + 1;
+        const nuevoHeroe: Heroe = { ...heroeData, id };
+        await this.store.agregarHeroe(nuevoHeroe);
+        this.showHeroeOk(`Se agregó correctamente el héroe ${heroeData.alias}.`);
+      } catch (error) {
+        this.loadingInterceptor.hide();
+        this.showError(`Error al agregar el héroe ${heroeData.alias}.`);
+      } finally {
+        this.loadingInterceptor.hide();
+      }
     }
 
     this.router.navigate(['/heroes']);
@@ -142,5 +163,18 @@ export class HeroesForm {
       panelClass: ['error-snackbar']
     });
   }  
+
+  private showHeroeOk(message: string): void {
+    this.snackBar.open(message, 'Cerrar', {
+      duration: 4000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['success-snackbar']
+    });
+  }
+
+  public cancelar(): void {
+    this.router.navigate(['/heroes']);
+  }
 
 }
