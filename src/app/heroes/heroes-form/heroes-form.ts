@@ -101,6 +101,7 @@ export class HeroesForm {
   }
 
   removeImage(fileInput: HTMLInputElement): void {
+    console.log('fileInput: ', fileInput);
     this.imagePreview = null;
     this.formHeroe.get('imagen')?.setValue('');
     fileInput.value = '';
