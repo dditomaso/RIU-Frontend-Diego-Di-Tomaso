@@ -36,18 +36,19 @@ describe('HeroesList', () => {
     expect(component.snackBar).toBeTruthy();
   });
 
-  it('should inject loadingInterceptor', () => {
-    expect(component.loadingInterceptor).toBeTruthy();
+  it('should inject loadingService', () => {
+    expect(component.loadingService).toBeTruthy();
   });
 
   it('should have displayedColumns defined', () => {
     expect(component.displayedColumns).toEqual(['id', 'nombre', 'alias', 'poder', 'empresa', 'imagen', 'acciones']);
   });
 
-  it('should filter heroes when filtrar is called', () => {
+
+  it('should update store filter when filtrar value changes', async () => {
     const spy = vi.spyOn(component.store, 'actualizarFiltro');
-    const event = { target: { value: 'spider' } } as unknown as Event;
-    component.filtrar(event);
+    component.filtrar.setValue('spider');
+    await new Promise(resolve => setTimeout(resolve, 300));
     expect(spy).toHaveBeenCalledWith('spider');
   });
 

@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { vi } from 'vitest';
 import { HeroesStore } from '../store/heroes.store';
-import { loadingInterceptor } from '../../core/interceptors/loading.interceptor';
+import { loadingService } from '../../core/services/loading.service';
 import { HeroesForm } from './heroes-form';
 import { Heroe } from '../models/heroe.model';
 
@@ -30,7 +29,7 @@ describe('HeroesForm', () => {
           },
         },
         {
-          provide: loadingInterceptor,
+          provide: loadingService,
           useValue: {
             show: () => undefined,
             hide: () => undefined,
@@ -51,8 +50,8 @@ describe('HeroesForm', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should inject loadingInterceptor', () => {
-    expect(component.loadingInterceptor).toBeTruthy();
+  it('should inject loadingService', () => {
+    expect(component.loadingService).toBeTruthy();
   });
 
   it('should have the correct title for adding a hero', () => {
@@ -72,7 +71,6 @@ describe('HeroesForm', () => {
   it('should initialize the form with default values', () => {
     fixture.componentRef.setInput('id', undefined);
     expect(component.formHeroe.value).toEqual({
-      id: null,
       nombre: null,
       alias: null,
       poder: null,
@@ -85,7 +83,6 @@ describe('HeroesForm', () => {
     fixture.componentRef.setInput('id', 1);
     fixture.detectChanges();
     expect(component.formHeroe.value).toEqual({ 
-      id: 1, 
       nombre: 'Peter Parker', 
       alias: 'Spiderman', 
       poder: 'Sentido arácnido', 
@@ -137,7 +134,6 @@ describe('HeroesForm', () => {
     fixture.detectChanges();
 
     component.formHeroe.patchValue({
-      id: 1,
       nombre: 'Peter Parker Actualizado',
       alias: 'Spiderman',
       poder: 'Sentido arácnido',
@@ -151,7 +147,6 @@ describe('HeroesForm', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/heroes']);
 
     const [id, heroSaved] = storeSpy.mock.calls[0] as [number, Heroe];
-    console.log('heroSaved: ', heroSaved);
     expect(id).toBe(1);
     expect(heroSaved.nombre).toBe('Peter Parker Actualizado');
     expect(heroSaved.alias).toBe('Spiderman');

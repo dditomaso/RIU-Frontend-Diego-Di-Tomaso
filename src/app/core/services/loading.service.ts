@@ -3,7 +3,7 @@ import { Injectable, signal } from '@angular/core';
 @Injectable({
   providedIn: 'root'
 })
-export class loadingInterceptor {
+export class loadingService {
   
   private _isLoading = signal<boolean>(false);
   

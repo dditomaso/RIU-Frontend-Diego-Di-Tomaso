@@ -10,10 +10,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Heroe } from '../models/heroe.model';
-import { loadingInterceptor } from '../../core/interceptors/loading.interceptor';
+import { loadingService } from '../../core/services/loading.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-type Empresa = 'Marvel' | 'DC' | 'Otra';
 
 @Component({
   selector: 'app-heroes-form',
@@ -26,20 +25,19 @@ export class HeroesForm {
   private router = inject(Router);
   private store = inject(HeroesStore);
   private snackBar = inject(MatSnackBar);
-  public loadingInterceptor = inject(loadingInterceptor);
-
+  public loadingService = inject(loadingService);
+  
   id = input<string | undefined>();
 
   esEdicion = computed(() => this.id() !== undefined && this.id() !== null && this.id() !== '');
   tituloFormulario = computed(() => this.esEdicion() ? 'Editar Héroe' : 'Agregar Héroe');
 
   formHeroe = new FormGroup({
-    id: new FormControl<number | undefined>(undefined),
     nombre: new FormControl('', [Validators.required, Validators.maxLength(25)]),
     alias: new FormControl('', [Validators.required, Validators.maxLength(25)]),
     poder: new FormControl('', [Validators.required, Validators.maxLength(35)]),
     imagen: new FormControl(''),
-    empresa: new FormControl<Empresa>('Otra', [Validators.required])
+    empresa: new FormControl<Heroe['empresa']>('Otra', [Validators.required])
   });
 
   isLoading = signal(false);
@@ -52,7 +50,7 @@ export class HeroesForm {
       if (heroeId && heroeId !== '') {
         const heroe = this.store.obtenerHeroePorId(Number(heroeId));
         if (heroe) {
-          this.formHeroe.patchValue({ ...heroe, id: heroe.id });
+          this.formHeroe.patchValue({ ...heroe });
           this.imagePreview = heroe.imagen;
         } else {
           this.formHeroe.reset({ empresa: 'Otra' });
@@ -101,7 +99,6 @@ export class HeroesForm {
   }
 
   removeImage(fileInput: HTMLInputElement): void {
-    console.log('fileInput: ', fileInput);
     this.imagePreview = null;
     this.formHeroe.get('imagen')?.setValue('');
     fileInput.value = '';
@@ -114,7 +111,7 @@ export class HeroesForm {
       return;
     }
 
-    this.loadingInterceptor.show();
+    this.loadingService.show();
 
     const imagenFinal = typeof this.imagePreview === 'string'
       ? this.imagePreview
@@ -124,7 +121,7 @@ export class HeroesForm {
       nombre: this.formHeroe.get('nombre')?.value || '',
       alias: this.formHeroe.get('alias')?.value || '',
       poder: this.formHeroe.get('poder')?.value || '',
-      empresa: (this.formHeroe.get('empresa')?.value as Empresa) || 'Otra',
+      empresa: (this.formHeroe.get('empresa')?.value as Heroe['empresa']) || 'Otra',
       imagen: imagenFinal
     };
 
@@ -134,22 +131,22 @@ export class HeroesForm {
         await this.store.actualizarHeroe(id, { ...heroeData, id });
         this.showHeroeOk(`Se editó correctamente el héroe ${heroeData.alias}.`);
       } catch (error) {
-        this.loadingInterceptor.hide();
         this.showError(`Error al editar el héroe ${heroeData.alias}.`);
       } finally {
-        this.loadingInterceptor.hide();
+        this.loadingService.hide();
       }   
     } else {
       try {
-        const id = this.store.obtenerTodosLosHeroes().length + 1;
+        const heroes = this.store.obtenerTodosLosHeroes();
+        const ids = heroes.map(h  => h.id).filter((id): id is number => id !== undefined);
+        const id = ids.length > 0 ? Math.max( ...ids ) + 1 : 1; 
         const nuevoHeroe: Heroe = { ...heroeData, id };
         await this.store.agregarHeroe(nuevoHeroe);
         this.showHeroeOk(`Se agregó correctamente el héroe ${heroeData.alias}.`);
       } catch (error) {
-        this.loadingInterceptor.hide();
         this.showError(`Error al agregar el héroe ${heroeData.alias}.`);
       } finally {
-        this.loadingInterceptor.hide();
+        this.loadingService.hide();
       }
     }
 

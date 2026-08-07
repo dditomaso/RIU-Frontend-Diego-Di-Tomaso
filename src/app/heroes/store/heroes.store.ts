@@ -36,20 +36,18 @@ export class HeroesStore {
   private _filtroTexto = signal<string>('');
   private _paginaActual = signal<number>(0);
   private _itemsPorPagina = signal<number>(5);
-  private _cargando = signal<boolean>(false);
-
+  
   public filtroTexto = this._filtroTexto.asReadonly();
   public paginaActual = this._paginaActual.asReadonly();
   public itemsPorPagina = this._itemsPorPagina.asReadonly();
-  public cargando = this._cargando.asReadonly();
-
+  
   private heroesFiltradosSinPaginar = computed(() => {
-    const busqueda = this._filtroTexto();
+    const busqueda = this._filtroTexto().toLocaleLowerCase().trim();
     if (!busqueda) return this._heroes();
     return this._heroes().filter(h => 
-      (h.nombre.toLocaleLowerCase().includes(busqueda) || h.nombre.endsWith(busqueda)) ||
-      (h.alias.toLocaleLowerCase().includes(busqueda) || h.alias.toLocaleLowerCase().endsWith(busqueda)) ||
-      (h.id?.toString() === busqueda)
+      h.nombre.toLocaleLowerCase().includes(busqueda) ||
+      h.alias.toLocaleLowerCase().includes(busqueda) || 
+      h.id?.toString() === busqueda
     );
   });
 

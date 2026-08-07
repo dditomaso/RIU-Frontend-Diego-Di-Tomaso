@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { loadingInterceptor } from './loading.interceptor';
+import { loadingService } from './loading.service';
 
-describe('loadingInterceptor', () => {
-  let service: loadingInterceptor;
+describe('loadingService', () => {
+  let service: loadingService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [loadingInterceptor],
+      providers: [loadingService],
     });
 
-    service = TestBed.inject(loadingInterceptor);
+    service = TestBed.inject(loadingService);
   });
 
   it('should create', () => {
