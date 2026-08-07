@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, effect } from '@angular/core';
 import { HeroesStore } from '../store/heroes.store';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -12,6 +12,7 @@ import { loadingService } from '../../core/services/loading.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'; 
 
 @Component({
   selector: 'app-heroes-list',
@@ -33,13 +34,23 @@ export class HeroesList {
   filtrar = new FormControl('', { nonNullable: true });
 
   constructor() {
+
     this.filtrar.valueChanges.pipe(
+      takeUntilDestroyed(),
       map(value => value),
       debounceTime(300),
       distinctUntilChanged(),
     ).subscribe(busqueda => {
       this.store.actualizarFiltro(busqueda);
     });
+
+    effect(() => {
+      const filtroDelStore = this.store.filtroTexto();
+      if (this.filtrar.value !== filtroDelStore) {
+        this.filtrar.setValue(filtroDelStore, { emitEvent: false });
+      }
+    });
+
   }
 
   onImageError(event: Event) {

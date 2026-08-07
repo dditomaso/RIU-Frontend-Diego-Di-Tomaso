@@ -28,7 +28,7 @@ describe('HeroesStore', () => {
     expect(store.obtenerHeroePorId(1)?.alias).toBe('Spiderman');
   });
 
-  it('should add a hero and persist it in localStorage', () => {
+  it('should add a hero and persist it in localStorage', async () => {
     const nuevoHeroe: Heroe = {
       id: 999,
       nombre: 'Test Hero',
@@ -38,25 +38,25 @@ describe('HeroesStore', () => {
       empresa: 'Otra',
     };
 
-    store.agregarHeroe(nuevoHeroe);
+    await store.agregarHeroe(nuevoHeroe);
 
     const heroes = store.obtenerTodosLosHeroes();
     expect(heroes.some(hero => hero.id === 999)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('heroes-mock') ?? '[]').length).toBe(21);
   });
 
-  it('should delete a hero and reset filter and page', () => {
+  it('should delete a hero and reset filter and page', async () => {
     store.actualizarFiltro('spider');
     expect(store.filtroTexto()).toBe('spider');
 
-    store.eliminarHeroe(1);
+    await store.eliminarHeroe(1);
 
     expect(store.obtenerHeroePorId(1)).toBeUndefined();
     expect(store.filtroTexto()).toBe('');
     expect(store.paginaActual()).toBe(0);
   });
 
-  it('should update an existing hero', () => {
+  it('should update an existing hero', async () => {
     const heroeActualizado: Heroe = {
       id: 1,
       nombre: 'Peter Parker Actualizado',
@@ -66,7 +66,7 @@ describe('HeroesStore', () => {
       empresa: 'Marvel',
     };
 
-    store.actualizarHeroe(1, heroeActualizado);
+    await store.actualizarHeroe(1, heroeActualizado);
 
     expect(store.obtenerHeroePorId(1)?.nombre).toBe('Peter Parker Actualizado');
   });

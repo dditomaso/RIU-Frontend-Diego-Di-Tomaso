@@ -13,9 +13,13 @@ export class UpperCaseDirective {
     @HostListener('input', ['$event'])
     onInput(event: Event) {
         const entrada = this.elementRef.nativeElement as HTMLInputElement;
+        const inicioSeleccion = entrada.selectionStart;
+        const finSeleccion = entrada.selectionEnd;
         const upperCaseValue = entrada.value.toUpperCase();
 
         this.elementRef.nativeElement.value = upperCaseValue;
         this.control.control?.setValue(upperCaseValue, { emitEvent: false });
+
+        entrada.setSelectionRange(inicioSeleccion, finSeleccion);
     }
 }
